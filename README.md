@@ -3,7 +3,8 @@
 Platformă web cu rezumate detaliate pentru materia de **Utilizarea Sistemelor de Operare**.
 
 > Built with React + Vite
-
+> Disponibil live la: **[ToWXP.github.io/calc-platform](https://ToWXP.github.io/calc-platform)**
+> 
 ## Capitole
 
 | # | Capitol |
