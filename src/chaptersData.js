@@ -1,10 +1,10 @@
+// Textul cursului. Formatul (liste, tabele, comenzi, cod) e descris în README.md.
+
 export const chapters = [
   {
     id: "00",
     num: "0",
     label: "Introducere",
-    icon: "🖥️",
-    color: "#6B3A2A",
     summary: "Introducere în lumea sistemelor de calcul, a sistemului de operare și a ecosistemului Linux/GNU.",
     sections: [
       {
@@ -76,8 +76,6 @@ Instalarea Linux: se descarcă un fișier ISO → se creează un stick USB boota
     id: "01",
     num: "1",
     label: "Interfața cu utilizatorul",
-    icon: "🖱️",
-    color: "#7A4030",
     summary: "Shell grafic (GUI) vs. shell text (CLI), medii desktop în Linux, sistemul de ferestre X/Wayland.",
     sections: [
       {
@@ -158,8 +156,6 @@ Scurtături de desktop (fișiere .desktop): se creează cu gnome-desktop-item-ed
     id: "02",
     num: "2",
     label: "Utilizarea sistemului de fișiere",
-    icon: "📁",
-    color: "#8B4513",
     summary: "Organizarea ierarhică a fișierelor, căi absolute/relative, comenzi esențiale, căutare, arhivare și tipuri de sisteme de fișiere.",
     sections: [
       {
@@ -193,7 +189,7 @@ Directoare importante în Linux:
 | /tmp | Fișiere temporare (șterse la restart) |
 | /bin, /usr/bin | Executabile de bază ale sistemului |
 | /sbin, /usr/sbin | Executabile de administrare |
-| /dev | Fișiere de dispozitive (disco, tastatură etc.) |
+| /dev | Fișiere de dispozitive (discuri, tastatură etc.) |
 | /proc | Pseudo-sistem de fișiere cu info despre procese și kernel |
 | /boot | Kernel-ul și fișierele de boot |
 | /lib, /usr/lib | Biblioteci partajate |
@@ -207,9 +203,9 @@ Calea absolută pornește întotdeauna din rădăcina /:
   /home/student/documente/raport.txt
 
 Calea relativă pornește din directorul curent:
-  documente/raport.txt (dacă suntem în /home/student)
-  ./documente/raport.txt (. = directorul curent)
-  ../alt_user/fisier.txt (.. = directorul părinte)
+  documente/raport.txt  (dacă suntem în /home/student)
+  ./documente/raport.txt  (. = directorul curent)
+  ../alt_user/fisier.txt  (.. = directorul părinte)
 
 Comanda pwd (print working directory) afișează calea absolută a directorului curent.
 
@@ -230,7 +226,7 @@ Comenzi de gestionare fișiere și directoare:
 • rm fișier — ștergere fișier. rm -r director (recursiv). rm -rf (forțat, fără confirmare — ATENȚIE!)
 • cat fișier — afișare conținut. less/more fișier — afișare paginată
 • head -n N / tail -n N — primele/ultimele N linii. tail -f — urmărire log în timp real
-• wc -l / -w / -c — numărare linii/cuvinte/caractere`
+• wc -l / -w / -c — numărare linii/cuvinte/octeți`
       },
       {
         title: "5. Căutare fișiere",
@@ -279,8 +275,6 @@ Tipuri de sisteme de fișiere:
     id: "03",
     num: "3",
     label: "Pachete software",
-    icon: "📦",
-    color: "#9C4E22",
     summary: "Gestionarea pachetelor software pe Linux: formate .deb/.rpm, manageri APT/DNF/Pacman, pachete all-in-one și manageri de limbaj.",
     sections: [
       {
@@ -376,11 +370,11 @@ Pachete all-in-one (conțin toate dependențele, universale):
 | AppImage | Comunitate | ./aplicatie.AppImage | Fișier portabil, fără instalare |
 
 Manageri de pachete specifici limbajelor de programare:
-• pip install pachet    → pachete Python
-• npm install pachet    → pachete Node.js
-• gem install pachet    → pachete Ruby
-• cargo install pachet  → pachete Rust
-• go get pachet         → pachete Go
+  pip install pachet    → pachete Python
+  npm install pachet    → pachete Node.js
+  gem install pachet    → pachete Ruby
+  cargo install pachet  → pachete Rust
+  go get pachet         → pachete Go
 
 Medii virtuale Python (izolează dependențele per-proiect):
   python3 -m venv myenv && source myenv/bin/activate`
@@ -392,8 +386,6 @@ Medii virtuale Python (izolează dependențele per-proiect):
     id: "04",
     num: "4",
     label: "Procese",
-    icon: "⚙️",
-    color: "#7B3F00",
     summary: "Gestionarea proceselor: creare, stări, monitorizare, priorități, semnale, foreground/background, pipe-uri și daemoni.",
     sections: [
       {
@@ -402,7 +394,7 @@ Medii virtuale Python (izolează dependențele per-proiect):
 
 Diferența program vs. proces:
 • Program = fișier executabil stocat pe disc (cod inert)
-• Proces = programul încarcat în memorie și în execuție (entitate activă)
+• Proces = programul încărcat în memorie și în execuție (entitate activă)
 
 Când pornim o aplicație, se creează un proces prin:
 1. fork() — creează un proces copil identic cu shell-ul (syscall)
@@ -425,7 +417,7 @@ Atributele unui proces:
 |---|---|---|
 | Running | R | Procesul rulează activ pe CPU sau este în coada de execuție |
 | Sleeping (Interruptible) | S | Procesul așteaptă un eveniment (ex: input de la utilizator) |
-| Sleeping (Uninterruptible) | D | Bloccat așteptând I/O disc, nu poate fi oprit |
+| Sleeping (Uninterruptible) | D | Blocat așteptând I/O disc, nu poate fi oprit |
 | Stopped | T | Procesul a fost suspendat (Ctrl+Z sau SIGSTOP) |
 | Zombie | Z | Procesul s-a terminat, dar părintele nu a citit codul de ieșire |
 | Idle | I | Idle kernel thread |
@@ -480,9 +472,9 @@ Semnale — mecanismul de comunicare între procese (sau de la kernel la procese
 | SIGSTOP | 19 | Suspendare (nu poate fi ignorat) |
 | SIGCONT | 18 | Reluare după suspendare |
 
-Trimitera semnalelor:
+Trimiterea semnalelor:
   kill PID            → trimite SIGTERM (15) la PID
-  kill -9 PID         → termă forțat (SIGKILL)
+  kill -9 PID         → termină forțat (SIGKILL)
   kill -SIGTERM PID   → echivalent cu kill PID
   pkill -9 firefox    → trimite semnal după numele procesului
   killall firefox     → trimite SIGTERM tuturor proceselor cu acel nume`
@@ -499,14 +491,15 @@ Trimitera semnalelor:
   jobs                → listează toate job-urile din sesiunea curentă
   disown -h %1        → detașează job-ul de terminal (nu va fi oprit la închiderea terminalului)
 
-nohup comandă &       → rulează comanda imună la SIGHUP (terminalul se poate închide)
+  nohup comandă &       → rulează comanda imună la SIGHUP (terminalul se poate închide)
 
 Pipe-uri — comunicare între procese prin stdout→stdin:
   ls -la | grep '.txt' | sort | head -5
-  Pipe-ul este un buffer în memorie; procesele rulează concurent.
+
+Pipe-ul este un buffer în memorie; procesele rulează concurent.
 
 Daemoni — procese de sistem care rulează în fundal, fără terminal:
-• Nu au terminal asociat (controlat terminal = ?)
+• Nu au terminal asociat (terminal de control = ?)
 • Pornite de sistem la boot
 • Exemple: sshd (SSH), httpd (Apache), crond (cron), NetworkManager
 • Pe sistemele moderne gestionați de systemd
@@ -521,8 +514,6 @@ Daemoni — procese de sistem care rulează în fundal, fără terminal:
     id: "05",
     num: "5",
     label: "Utilizatori",
-    icon: "👤",
-    color: "#8B4513",
     summary: "Gestiunea utilizatorilor și grupurilor, autentificare, sistemul de permisiuni rwx, chmod/chown și biți speciali.",
     sections: [
       {
@@ -576,11 +567,13 @@ Diferența cheie: su necesită parola utilizatorului țintă; sudo necesită par
 Permisiunile sunt: r (read=4), w (write=2), x (execute=1)
 
 Afișare cu ls -l:
-  -rwxr-xr-x 1 student student 4096 ian 1 script.sh
-  drwxr-x--- 2 student student 4096 ian 1 director/
+~~~
+-rwxr-xr-x 1 student student 4096 ian 1 script.sh
+drwxr-x--- 2 student student 4096 ian 1 director/
+~~~
 
 Interpretare: primul caracter = tipul (- fișier, d director, l symlink)
-Urmatoarele 9 = permisiunile (3 pentru user, 3 pentru group, 3 pentru others)
+Următoarele 9 = permisiunile (3 pentru user, 3 pentru group, 3 pentru others)
 
 Reprezentare numerică (octală):
   rwx = 7 (4+2+1)
@@ -613,8 +606,8 @@ chgrp — schimbă grupul:
   chgrp group fișier
 
 umask — definește permisiunile implicite la crearea fișierelor:
-  Fișiere noi: 666 - umask
-  Directoare noi: 777 - umask
+• Fișiere noi: 666 - umask
+• Directoare noi: 777 - umask
 
   umask 022 → fișiere = 644 (666-022), directoare = 755 (777-022) [standard]
   umask 027 → fișiere = 640, directoare = 750 [mai restrictiv]
@@ -629,17 +622,20 @@ SUID (Set User ID) — 4xxx:
 • Pe fișiere executabile: procesul rulează cu privilegiile proprietarului, nu ale utilizatorului care îl lansează
 • Exemplu: /usr/bin/passwd are SUID root → utilizatorul obișnuit poate schimba parola, deși passwd modifică /etc/shadow (accesibil doar root)
 • ls -l afișează: -rwsr-xr-x (s în loc de x pentru user)
+
   chmod 4755 fișier sau chmod u+s fișier
 
 SGID (Set Group ID) — 2xxx:
 • Pe fișiere executabile: procesul rulează cu grupul proprietarului
 • Pe directoare: fișierele noi create în director moștenesc grupul directorului (nu grupul primar al utilizatorului)
+
   chmod 2775 director sau chmod g+s director
 
 Sticky Bit — 1xxx:
 • Pe directoare: utilizatorii pot șterge/redenumi DOAR propriile fișiere, chiar dacă au permisiune w pe director
 • Exemplu clasic: /tmp are sticky bit setat (rwxrwxrwt)
 • ls -l afișează: drwxrwxrwt (t în loc de x pentru others)
+
   chmod 1777 /tmp sau chmod o+t director`
       }
     ],
@@ -649,8 +645,6 @@ Sticky Bit — 1xxx:
     id: "06",
     num: "6",
     label: "Dezvoltarea aplicațiilor",
-    icon: "💻",
-    color: "#6B4226",
     summary: "Tipuri de limbaje de programare, compilare cu GCC, build systems (Make/CMake), IDE-uri, biblioteci, linking și controlul versiunilor cu Git.",
     sections: [
       {
@@ -699,26 +693,30 @@ Comenzile gcc uzuale:
         content: `Make automatizează procesul de build folosind un fișier Makefile:
 
 Structura unui Makefile:
-  target: dependente
-  \\t comandă
+~~~makefile
+target: dependente
+\tcomandă
+~~~
 
 Exemplu simplu:
-  CC = gcc
-  CFLAGS = -Wall -g
-  
-  all: program
-  
-  program: main.o utils.o
-  \\t$(CC) -o program main.o utils.o
-  
-  main.o: main.c
-  \\t$(CC) $(CFLAGS) -c main.c
-  
-  utils.o: utils.c utils.h
-  \\t$(CC) $(CFLAGS) -c utils.c
-  
-  clean:
-  \\trm -f *.o program
+~~~makefile
+CC = gcc
+CFLAGS = -Wall -g
+
+all: program
+
+program: main.o utils.o
+\t$(CC) -o program main.o utils.o
+
+main.o: main.c
+\t$(CC) $(CFLAGS) -c main.c
+
+utils.o: utils.c utils.h
+\t$(CC) $(CFLAGS) -c utils.c
+
+clean:
+\trm -f *.o program
+~~~
 
 Comenzile Make:
   make         → compilează target-ul implicit (all)
@@ -740,7 +738,7 @@ CMake — generator de sisteme de build, cross-platform:
 • NetBeans — Java
 
 Editoare terminal:
-• vim/neovim — putenic, modal (insert/normal/visual mode), steep learning curve, omniprezent pe servere
+• vim/neovim — puternic, modal (insert/normal/visual mode), steep learning curve, omniprezent pe servere
 • nano — simplu, indicat începătorilor (Ctrl+O save, Ctrl+X quit)
 • emacs — extensibil, limbaj de configurare Lisp
 
@@ -762,9 +760,9 @@ Comenzile Git esențiale:
   git commit -m 'mesaj'             → salvează snapshot-ul staging-ului
   git status                        → starea fișierelor (modified/staged/untracked)
   git log / git log --oneline       → istoricul commit-urilor
-  git diff                          → diferențele față de ultimul commit
+  git diff                          → modificările care nu sunt încă în staging area
 
-Lucrrul cu branch-uri:
+Lucrul cu branch-uri:
   git branch                        → listează branch-urile
   git branch feature-x              → creare branch nou
   git checkout feature-x            → comutare la branch
@@ -791,8 +789,6 @@ Licențe open source comune:
     id: "07",
     num: "7",
     label: "Interfața linie de comandă",
-    icon: "⌨️",
-    color: "#7A3B1E",
     summary: "Shell Bash avansat: facilități interactive, redirectare I/O, pipe-uri, variabile, expandări, globbing, expresii regulate și procesarea textului.",
     sections: [
       {
@@ -862,7 +858,7 @@ Crearea unui proces la rularea unei comenzi:
 2. exec() — procesul copil înlocuiește imaginea sa cu executabilul comenzii
 3. Shell-ul se blochează cu wait() așteptând terminarea procesului copil
 4. La terminare, shell-ul citește codul de ieșire ($?): 0=succes, altă valoare=eroare
-Pentru rulare în background (neblockant): comandă &
+Pentru rulare în background (neblocant): comandă &
 
 Comenzi interne vs. externe:
 
@@ -905,7 +901,7 @@ Variabile:
   env                     → afișează toate variabilele de mediu
 
 Variabile predefinite importante:
-  $PATH, $HOME, $USER, $SHELL, $PWD, $? (cod ieșire), $$ (PID shell), $# (nr. argumente script), $1, $2... (argumente script), $@ (toate argumentele)`
+$PATH, $HOME, $USER, $SHELL, $PWD, $? (cod ieșire), $$ (PID shell), $# (nr. argumente script), $1, $2... (argumente script), $@ (toate argumentele)`
       },
       {
         title: "5. Expandări, Globbing, Escaping și Expresii Regulate",
@@ -941,7 +937,11 @@ Expresii regulate (regex) — pentru grep, sed, awk:
   \\d    → cifră (în Perl regex: grep -P)
 
 Personalizarea promptului cu $PS1:
-  \\u = username, \\h = hostname, \\w = dir curent, \\t = ora, \\$ = caracter $`
+  \\u = username
+  \\h = hostname
+  \\w = dir curent
+  \\t = ora
+  \\$ = caracter $`
       },
       {
         title: "6. Procesare text și utilitare avansate",
@@ -950,7 +950,7 @@ Personalizarea promptului cu $PS1:
   cut -d: -f1 /etc/passwd  → extrage coloana 1 (separator :)
   sort fișier              → sortare. sort -n (numeric), -r (invers), -k2 (după coloana 2)
   uniq                     → elimină liniile duplicate consecutive (folosit după sort)
-  wc -l / -w / -c         → numără linii/cuvinte/caractere
+  wc -l / -w / -c         → numără linii/cuvinte/octeți
   tr 'a-z' 'A-Z'          → transformă minuscule în majuscule
   head -n 5 / tail -n 5   → primele/ultimele 5 linii
 
@@ -970,7 +970,7 @@ find — căutare avansată cu exec:
 
 One-linere (combinații pipe):
   < /dev/urandom tr -d -c 'A-Za-z_0-9' | head -c 12    → generare parolă
-  cat /etc/passwd | cut -d: -f1 | sort | uniq           → utilizatori sortat`
+  cat /etc/passwd | cut -d: -f1 | sort | uniq           → utilizatori sortați`
       }
     ],
     keyTerms: ["Bash", "Zsh", "stdin", "stdout", "stderr", "redirectare", "pipe", "variabilă", "export", "$PATH", "$?", "globbing", "regex", "grep", "sed", "awk", "find", "Tab completion", "Readline", "Ctrl+R", "subshell", "expandare", "PS1"]
@@ -979,8 +979,6 @@ One-linere (combinații pipe):
     id: "08",
     num: "8",
     label: "Componente hardware",
-    icon: "🔧",
-    color: "#8B3A00",
     summary: "Arhitectura von Neumann, tipuri de sisteme de calcul, CPU, memorie, stocare, plăci de extensie, drivere și monitorizare hardware.",
     sections: [
       {
@@ -1014,7 +1012,7 @@ Ciclul fetch-decode-execute: CPU preia instrucțiunea din memorie (fetch) → o 
 | Desktop | PC tower, All-in-one | Performanță, extensibil |
 | Laptop | MacBook, ThinkPad | Portabil, baterie |
 | Tablet | iPad, Surface | Ecran tactil, ARM |
-| Smartphone | iPhone, Android | ARM, sensor-uri, conectivitate |
+| Smartphone | iPhone, Android | ARM, senzori, conectivitate |
 | Embedded | Arduino, Raspberry Pi, ESP32 | Scop specific, resurse limitate |
 | IoT | Senzori, becuri inteligente | Conectat la Internet, consum mic |
 
@@ -1037,7 +1035,7 @@ Comanda lscpu afișează detalii: arhitectura, numărul de nuclee, thread-uri, f
 
 Memoria RAM:
 • Volatilă — datele se pierd la oprire
-• Tipuri: DDR4, DDR5 (frecventa, bandă de memorie)
+• Tipuri: DDR4, DDR5 (frecvența, bandă de memorie)
 • Capacitate: 4GB, 8GB, 16GB, 32GB, 64GB+
 • ECC RAM — cu corecție de erori (pentru servere)
 
@@ -1078,7 +1076,7 @@ Interfețe de stocare:
 • Adaptor NVMe — adaugă sloturi M.2 suplimentare
 
 Interfețe periferice:
-  USB (A, C, 3.0, 3.2, 4.0), HDMI, DisplayPort, Thunderbolt, Ethernet (RJ-45)
+USB (A, C, 3.0, 3.2, 4.0), HDMI, DisplayPort, Thunderbolt, Ethernet (RJ-45)
 
 Drivere:
 Driverele permit SO să comunice cu hardware-ul. Pe Linux, sunt module kernel (.ko):
@@ -1105,8 +1103,6 @@ Monitorizare hardware:
     id: "09",
     num: "9",
     label: "Pornirea sistemului",
-    icon: "🚀",
-    color: "#703010",
     summary: "Secvența de boot: BIOS/UEFI, MBR/GPT, GRUB, kernel Linux, initrd/initramfs, systemd și gestiunea serviciilor.",
     sections: [
       {
@@ -1129,7 +1125,7 @@ Fiecare pas are capacitate limitată și transferă controlul pașului următor.
       {
         title: "2. BIOS vs. UEFI",
         content: `BIOS (Basic Input/Output System) — firmware tradițional (pre-2010):
-• Stors în memorie ROM/Flash pe placa de bază
+• Stocat în memorie ROM/Flash pe placa de bază
 • Realizează POST (Power-On Self-Test) — verificare hardware la pornire
 • Gestionează ordinea de boot: HDD → USB → CD-ROM etc.
 • Limitări: suportă doar MBR, max 4 partiții primare, disc max 2TB
@@ -1183,7 +1179,7 @@ Regenerarea configurației GRUB:
 Kernel-ul Linux:
 • /boot/vmlinuz — imaginea comprimată a kernel-ului
 • /boot/System.map — tabelul de simboluri al kernel-ului
-• La pornire, GRUB decomprimă kernel-ul și îl încarcă în RAM
+• La pornire, GRUB încarcă în RAM kernel-ul comprimat, care apoi se decomprimă singur
 • Kernel-ul inițializează hardware-ul detectat
 
 initrd / initramfs (Initial RAM Disk/Filesystem):
@@ -1224,7 +1220,8 @@ journalctl — log-urile systemd:
 Module kernel:
   /etc/modules              → module încărcate la boot
   /etc/modprobe.d/          → configurații module (blacklist, parametri)
-  udev gestionează evenimentele hardware și creează fișierele în /dev`
+
+udev gestionează evenimentele hardware și creează fișierele în /dev`
       }
     ],
     keyTerms: ["boot", "BIOS", "UEFI", "POST", "Secure Boot", "MBR", "GPT", "GRUB", "kernel", "vmlinuz", "initrd", "initramfs", "systemd", "PID 1", "systemctl", "journalctl", "target", "serviciu", "unit", "ESP"]
@@ -1233,8 +1230,6 @@ Module kernel:
     id: "10",
     num: "10",
     label: "Administrarea stocării",
-    icon: "💾",
-    color: "#9B4400",
     summary: "Tipuri de discuri, partiționare, formatare, montare, monitorizarea spațiului, LVM, RAID și backup cu rsync.",
     sections: [
       {
@@ -1286,7 +1281,7 @@ Partiții tipice într-o instalare Linux:
   /dev/sda3 — / (root, ext4)
   /dev/sda4 — /home (ext4, opțional separată)
 
-lsblk → afișează structura disc-uri și partiții în formă arborescentă`
+  lsblk              → afișează structura discurilor și a partițiilor în formă arborescentă`
       },
       {
         title: "3. Formatare și tipuri de sisteme de fișiere",
@@ -1327,11 +1322,13 @@ Montare manuală:
 
 /etc/fstab — definește montările automate la boot:
 
-  # dispozitiv         punct        FS      opțiuni    dump fsck
-  UUID=abc123  /        ext4    errors=remount-ro  0  1
-  UUID=def456  /home    ext4    defaults           0  2
-  UUID=ghi789  swap     swap    sw                 0  0
-  /dev/sr0     /media   iso9660 ro,noauto          0  0
+~~~
+# dispozitiv  punct    FS      opțiuni            dump fsck
+UUID=abc123   /        ext4    errors=remount-ro  0    1
+UUID=def456   /home    ext4    defaults           0    2
+UUID=ghi789   swap     swap    sw                 0    0
+/dev/sr0      /media   iso9660 ro,noauto          0    0
+~~~
 
   mount -a            → montează toate intrările din fstab
   blkid /dev/sda3     → afișează UUID-ul partiției
@@ -1351,7 +1348,7 @@ Se preferă UUID în fstab față de /dev/sdX (numele pot schimba ordinea la boo
   df -h               → spațiu pe toate partițiile montate (human-readable)
   du -sh director/    → spațiu ocupat de un director
   du -h --max-depth=1 /   → top directoare de la rădăcină
-  lsblk               → structura disc-uri
+  lsblk               → structura discurilor
   ncdu                → navigator interactiv utilizare disc (trebuie instalat)
 
 LVM (Logical Volume Manager) — un strat de abstractizare peste partiții:
@@ -1366,6 +1363,7 @@ RAID (Redundant Array of Independent Disks):
   RAID 1 — Mirroring: date duplicate pe 2+ discuri (redundanță totală, jumătate din capacitate)
   RAID 5 — Paritate distribuită: minimum 3 discuri, tolerant la pierderea unui disc
   RAID 6 — Dubla paritate: minimum 4 discuri, tolerant la pierderea a 2 discuri
+
   mdadm → tool pentru RAID software pe Linux
 
 Backup cu rsync:
@@ -1380,8 +1378,6 @@ Backup cu rsync:
     id: "11",
     num: "11",
     label: "Rețelistică și Internet",
-    icon: "🌐",
-    color: "#6B3010",
     summary: "Modelul TCP/IP, adresare IP, configurare interfețe, DNS, DHCP, SSH, protocoale web și utilitare de rețea.",
     sections: [
       {
@@ -1423,7 +1419,7 @@ Adresare IPv4:
 • Notație CIDR: 192.168.1.100/24 (masca de rețea /24 = 255.255.255.0)
 • Clase de adrese private:
   10.0.0.0/8        → mari rețele enterprise
-  172.16.0.0/12     → 
+  172.16.0.0/12     → 172.16.0.0 - 172.31.255.255
   192.168.0.0/16    → rețele de acasă/mici
 
 IPv6: 128 biți, 8 grupuri de 4 cifre hexazecimale: 2001:0db8:85a3::8a2e:0370:7334/64`
@@ -1450,11 +1446,13 @@ Manageri de rețea (configurare permanentă):
   nmtui                     → interfață text pentru NetworkManager
 
 • Netplan (Ubuntu 18.04+) — configurare YAML în /etc/netplan/:
+  ~~~yaml
   network:
     version: 2
     ethernets:
       eth0:
         dhcp4: true
+  ~~~
   sudo netplan apply
 
 • /etc/network/interfaces — configurare clasică Debian
@@ -1472,8 +1470,10 @@ Fișiere de configurare DNS:
   search example.com     → domeniu implicit de căutare
 
 • /etc/hosts — mapări locale (au prioritate față de DNS):
+  ~~~
   127.0.0.1    localhost
   192.168.1.10 server.local
+  ~~~
 
 Comenzile de interogare DNS:
   host google.com              → rezoluție simplă
@@ -1483,8 +1483,7 @@ Comenzile de interogare DNS:
   nslookup google.com          → interactiv sau dintr-o singură comandă
   dig -x 142.250.185.78        → reverse DNS (IP → nume)
 
-DHCP (Dynamic Host Configuration Protocol) — atribuie automat:
-  IP, mască de rețea, gateway implicit, serverele DNS
+DHCP (Dynamic Host Configuration Protocol) — atribuie automat: IP, mască de rețea, gateway implicit, serverele DNS
   dhclient eth0    → solicită adresă DHCP pentru interfața eth0
 
 /etc/nsswitch.conf — ordinea de rezoluție a numelor:
@@ -1507,7 +1506,7 @@ Autentificare cu chei (mai sigură decât parola):
   ~/.ssh/config                    → configurare conexiuni SSH (alias, port, user)
 
 Transfer fișiere:
-  scp fișier user@host:/cale       → copiere securizată simpla
+  scp fișier user@host:/cale       → copiere securizată simplă
   rsync -avz fișier user@host:/cale → sincronizare eficientă prin SSH
   sftp user@host                   → transfer interactiv
 
@@ -1529,8 +1528,6 @@ Utilitare de rețea:
     id: "12",
     num: "12",
     label: "Securitatea sistemului",
-    icon: "🔒",
-    color: "#8B2500",
     summary: "Triada CIA, criptare simetrică/asimetrică, funcții hash, TLS/HTTPS, autentificare cu chei SSH și bune practici de securitate.",
     sections: [
       {
@@ -1625,10 +1622,11 @@ Lanțul de încredere: Browser → CA root (preinstalat în OS/browser) → CA i
 Let's Encrypt — autoritate de certificare gratuită, automată:
   apt install certbot
   certbot --nginx -d example.com    → obținere și configurare automată
-  Reînnoire automată la 90 de zile
+
+Reînnoire automată la 90 de zile
 
 OpenSSL — tool CLI pentru criptografie:
-  openssl s_client -connect google.com:443    → inspecta certificatul TLS
+  openssl s_client -connect google.com:443    → inspectează certificatul TLS
   openssl x509 -in cert.pem -text            → detalii certificat
   openssl genrsa -out privkey.pem 4096       → generare cheie RSA
   openssl req -new -key privkey.pem -out req.csr  → CSR (Certificate Signing Request)`
@@ -1661,7 +1659,9 @@ Bune practici generale de securitate:
   apt update && apt upgrade -y
 • fail2ban — banare automată IP după N eșecuri de autentificare
 • UFW (Uncomplicated Firewall) — firewall simplificat:
-  ufw allow 22/tcp, ufw allow 80/tcp, ufw enable
+  ufw allow 22/tcp
+  ufw allow 80/tcp
+  ufw enable
 • Log-uri pentru auditare: /var/log/auth.log, journalctl -u ssh`
       }
     ],
@@ -1671,8 +1671,6 @@ Bune practici generale de securitate:
     id: "13",
     num: "13",
     label: "Automatizarea sarcinilor",
-    icon: "🤖",
-    color: "#7A3500",
     summary: "Shell scripting Bash: variabile, structuri condiționale, bucle, funcții, case, cron jobs, systemd timers și automatizare avansată.",
     sections: [
       {
@@ -1682,9 +1680,9 @@ Bune practici generale de securitate:
 Diferența script vs. program:
 • Un script este interpretat direct de un shell sau interpretor (bash, python)
 • Un program este compilat în cod mașină executabil direct
-• Diferența devine neclară modern (Python e interpretate dar extrem de complex)
+• Diferența devine neclară modern (Python e interpretat dar extrem de complex)
 
-Creearea și rularea unui script Bash:
+Crearea și rularea unui script Bash:
   #!/bin/bash              → shebang — indică interpretorul
   # Acesta este un comentariu
   echo 'Hello, World!'    → comanda
@@ -1702,20 +1700,24 @@ Variabile:
   readonly PI=3.14         → variabilă constantă
 
 Argumentele scriptului:
-  $0 = numele scriptului, $1 $2 ... = argumentele poziționale
-  $@ = toate argumentele, $# = numărul de argumente
+  $0 = numele scriptului
+  $1 $2 ... = argumentele poziționale
+  $@ = toate argumentele
+  $# = numărul de argumente
   $? = codul de ieșire al ultimei comenzi (0=succes)`
       },
       {
         title: "2. Structuri condiționale",
         content: `if-elif-else:
-  if [ condiție ]; then
-    comenzi
-  elif [ altă_condiție ]; then
-    comenzi
-  else
-    comenzi
-  fi
+~~~bash
+if [ condiție ]; then
+  comenzi
+elif [ altă_condiție ]; then
+  comenzi
+else
+  comenzi
+fi
+~~~
 
 Operatori de test cu [ ]:
   Numeric: -eq (=), -ne (≠), -lt (<), -gt (>), -le (≤), -ge (≥)
@@ -1724,21 +1726,25 @@ Operatori de test cu [ ]:
   Combinator: ! (NOT), -a (AND), -o (OR)
 
 Exemplu:
-  if [ -f \"$FISIER\" ]; then
-    echo \"Fișierul există\"
-  elif [ -d \"$FISIER\" ]; then
-    echo \"E un director\"
-  else
-    echo \"Nu există\"
-  fi
+~~~bash
+if [ -f \"$FISIER\" ]; then
+  echo \"Fișierul există\"
+elif [ -d \"$FISIER\" ]; then
+  echo \"E un director\"
+else
+  echo \"Nu există\"
+fi
+~~~
 
 [[ ]] — varianta extinsă (mai sigură, suportă regex):
-  if [[ $VARSTA -gt 18 && $TARA == 'RO' ]]; then
-    echo \"Adult din România\"
-  fi
-  if [[ $EMAIL =~ ^[a-z]+@[a-z]+\\.[a-z]+$ ]]; then
-    echo \"Email valid\"
-  fi
+~~~bash
+if [[ $VARSTA -gt 18 && $TARA == 'RO' ]]; then
+  echo \"Adult din România\"
+fi
+if [[ $EMAIL =~ ^[a-z]+@[a-z]+\\.[a-z]+$ ]]; then
+  echo \"Email valid\"
+fi
+~~~
 
 (( )) — pentru expresii aritmetice:
   if (( VARSTA > 18 )); then echo 'Major'; fi`
@@ -1749,25 +1755,29 @@ Exemplu:
   for i in 1 2 3 4 5; do echo $i; done
   for i in {1..10}; do echo $i; done
   for i in {0..20..2}; do echo $i; done    → pas de 2
-  for fișier in *.txt; do cat \"$fișier\"; done
+  for fisier in *.txt; do cat \"$fisier\"; done
   for ((i=0; i<10; i++)); do echo $i; done  → stil C
 
 while — repetare cât timp condiția e adevărată:
-  while [ $CONTOR -lt 10 ]; do
-    echo $CONTOR
-    CONTOR=$((CONTOR + 1))
-  done
+~~~bash
+while [ $CONTOR -lt 10 ]; do
+  echo $CONTOR
+  CONTOR=$((CONTOR + 1))
+done
 
-  # Citire linie cu linie dintr-un fișier:
-  while IFS= read -r linie; do
-    echo \"Linie: $linie\"
-  done < fișier.txt
+# Citire linie cu linie dintr-un fișier:
+while IFS= read -r linie; do
+  echo \"Linie: $linie\"
+done < fișier.txt
+~~~
 
 until — repetare cât timp condiția e FALSĂ:
-  until [ $CONTOR -ge 10 ]; do
-    echo $CONTOR
-    CONTOR=$((CONTOR+1))
-  done
+~~~bash
+until [ $CONTOR -ge 10 ]; do
+  echo $CONTOR
+  CONTOR=$((CONTOR+1))
+done
+~~~
 
 break și continue:
   break        → ieșire imediată din buclă
@@ -1775,58 +1785,68 @@ break și continue:
   break 2      → ieșire din 2 bucle imbricate
 
 Bucle utile:
-  # Procesare output comandă linie cu linie:
-  ps aux | while read linie; do echo \"Proces: $linie\"; done`
+~~~bash
+# Procesare output comandă linie cu linie:
+ps aux | while read linie; do echo \"Proces: $linie\"; done
+~~~`
       },
       {
         title: "4. Funcții și case",
         content: `Funcții — blocuri de cod reutilizabile:
-  function salut() {
-    echo \"Salut, $1!\"
-  }
-  # sau echivalent:
-  salut() {
-    local VAR_LOCALA='valoare'    # local = vizibilă doar în funcție
-    echo \"Parametru: $1\"
-    return 0                      # returnează codul de ieșire
-  }
+~~~bash
+function salut() {
+  echo \"Salut, $1!\"
+}
+# sau echivalent:
+salut() {
+  local VAR_LOCALA='valoare'    # local = vizibilă doar în funcție
+  echo \"Parametru: $1\"
+  return 0                      # returnează codul de ieșire
+}
+~~~
 
   salut 'Ana'     → apel funcție
 
 Returnarea valorilor (prin echo + substituție de comandă):
-  obtine_data() {
-    echo $(date +%Y-%m-%d)
-  }
-  DATA=$(obtine_data)
-  echo \"Data: $DATA\"
+~~~bash
+obtine_data() {
+  echo $(date +%Y-%m-%d)
+}
+DATA=$(obtine_data)
+echo \"Data: $DATA\"
+~~~
 
 case — switch echivalent:
-  case $OPTIUNE in
-    'start')
-      echo 'Pornire serviciu...'
-      ;;
-    'stop' | 'quit')      # mai multe valori cu |
-      echo 'Oprire serviciu...'
-      ;;
-    [0-9]*)               # pattern glob
-      echo 'Ai introdus un număr'
-      ;;
-    *)
-      echo 'Opțiune necunoscută'
-      ;;
-  esac
+~~~bash
+case $OPTIUNE in
+  'start')
+    echo 'Pornire serviciu...'
+    ;;
+  'stop' | 'quit')      # mai multe valori cu |
+    echo 'Oprire serviciu...'
+    ;;
+  [0-9]*)               # pattern glob
+    echo 'Ai introdus un număr'
+    ;;
+  *)
+    echo 'Opțiune necunoscută'
+    ;;
+esac
+~~~
 
 Script complet cu funcții:
-  #!/bin/bash
-  set -euo pipefail    # oprire la erori, variabile nedefinite, erori pipe
-  
-  verificare_root() {
-    if [[ $EUID -ne 0 ]]; then
-      echo 'Scriptul trebuie rulat ca root!' >&2
-      exit 1
-    fi
-  }
-  verificare_root`
+~~~bash
+#!/bin/bash
+set -euo pipefail    # oprire la erori, variabile nedefinite, erori pipe
+
+verificare_root() {
+  if [[ $EUID -ne 0 ]]; then
+    echo 'Scriptul trebuie rulat ca root!' >&2
+    exit 1
+  fi
+}
+verificare_root
+~~~`
       },
       {
         title: "5. cron, at și automatizare avansată",
@@ -1836,24 +1856,26 @@ Script complet cu funcții:
   crontab -r    → șterge toate cron jobs
 
 Formatul crontab:
-  # Minute  Oră  ZiLună  Lună  ZiSăptămână  Comandă
-    0       2    *       *     0            /backup.sh     → duminică la 2:00
-    */15    *    *       *     *            /check.sh      → la fiecare 15 minute
-    0       9    1       *     *            /raport.sh     → în prima zi a lunii la 9:00
-    30      8    *       *     1-5          /reminder.sh   → luni-vineri la 8:30
-    @reboot                                /startup.sh    → la fiecare boot
-    @daily                                 /cleanup.sh    → o dată pe zi
+
+| Minute | Oră | ZiLună | Lună | ZiSăptămână | Comandă | Când rulează |
+|---|---|---|---|---|---|---|
+| 0 | 2 | * | * | 0 | /backup.sh | duminică la 2:00 |
+| */15 | * | * | * | * | /check.sh | la fiecare 15 minute |
+| 0 | 9 | 1 | * | * | /raport.sh | în prima zi a lunii la 9:00 |
+| 30 | 8 | * | * | 1-5 | /reminder.sh | luni-vineri la 8:30 |
+| @reboot | | | | | /startup.sh | la fiecare boot |
+| @daily | | | | | /cleanup.sh | o dată pe zi |
 
 /etc/cron.d/ — cron jobs sistem. /etc/cron.daily/, /etc/cron.hourly/ etc.
 
 at — execuție unică la o oră specificată:
-  at 14:30                → program un job la 14:30 (introduci comenzile, Ctrl+D la final)
+  at 14:30                → programează un job la 14:30 (introduci comenzile, Ctrl+D la final)
   at now + 2 hours        → peste 2 ore
   atq                     → listează job-urile planificate
   atrm JOB_NR             → șterge un job
 
 systemd timers — alternativă robustă la cron:
-  Creat un fișier .service + un fișier .timer corespunzător.
+  Se creează un fișier .service + un fișier .timer corespunzător.
   Avantaje față de cron: log-uri în journald, dependențe, retry la eșec.
 
 Automatizare avansată:
@@ -1871,8 +1893,6 @@ Automatizare avansată:
     id: "14",
     num: "14",
     label: "Mașini virtuale",
-    icon: "🖥️",
-    color: "#8B3C00",
     summary: "Virtualizare, tipuri de hipervizori, VirtualBox, KVM/QEMU, containere Docker/LXC, snapshot-uri și moduri de rețea virtuală.",
     sections: [
       {
@@ -1933,7 +1953,8 @@ Crearea unei VM:
 
 Guest Additions — drivere suplimentare pentru integrare mai bună:
 • Rezoluție automată, clipboard partajat, foldere partajate, mouse integrat
-  Devices → Insert Guest Additions CD Image → montare și instalare
+
+Devices → Insert Guest Additions CD Image → montare și instalare
 
 Snapshot-uri — stări salvate ale VM la un moment dat:
 • Permit revenire rapidă la o stare anterioară
@@ -1975,7 +1996,7 @@ Moduri de rețea virtuală:
 | NAT Network | Mai multe VM partajează un NAT | Rețea internă cu Internet |
 
 QEMU fără KVM — emulare software (poate emula arhitecturi diferite):
-  qemu-system-arm -M raspi3 -kernel kernel8.img    → emulare Raspberry Pi`
+  qemu-system-aarch64 -M raspi3b -kernel kernel8.img    → emulare Raspberry Pi`
       },
       {
         title: "5. Containere Docker și LXC",
@@ -1987,11 +2008,11 @@ Comparație VM vs. Container:
 | Kernel | Propriul kernel | Kernelul gazdei |
 | Greutate | Sute MB - GB | MB - zeci MB |
 | Pornire | Minute | Secunde |
-| Izolare | Completă | Parțial |
+| Izolare | Completă | Parțială |
 | Overhead | Mare | Mic |
 
 Docker — cel mai popular sistem de containere:
-  docker run ubuntu:20.04         → pornire container interactiv
+  docker run -it ubuntu:20.04     → pornire container interactiv
   docker run -d nginx             → în background (detached)
   docker ps                       → containere active
   docker ps -a                    → toate containerele
@@ -2002,10 +2023,12 @@ Docker — cel mai popular sistem de containere:
   docker build -t myapp .         → construire imagine din Dockerfile
 
 Dockerfile (definește imaginea):
-  FROM ubuntu:22.04
-  RUN apt-get update && apt-get install -y python3
-  COPY app.py /app/
-  CMD ['python3', '/app/app.py']
+~~~dockerfile
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y python3
+COPY app.py /app/
+CMD ["python3", "/app/app.py"]
+~~~
 
 Volume-uri (persistența datelor):
   docker run -v /host/data:/container/data ubuntu
@@ -2023,8 +2046,6 @@ LXC/LXD — containere Linux mai apropiate de VM-uri complete (sistem întreg, n
     id: "15",
     num: "15",
     label: "Sisteme încorporate",
-    icon: "📱",
-    color: "#7A2E00",
     summary: "Microcontrolere și calculatoare integrate, Raspberry Pi, Arduino, ESP32, GPIO, protocoale de comunicație și IoT.",
     sections: [
       {
@@ -2080,14 +2101,14 @@ Alegere microcontroler vs. SBC:
 • Limbaj: C++ cu biblioteca Arduino
 • IDE: Arduino IDE (desktop) sau Arduino Cloud
 • Alimentare: 5V USB sau baterie
-• Caracterstici: 14 pini digitali I/O, 6 pini analogici, 32KB Flash, 2KB RAM
+• Caracteristici: 14 pini digitali I/O, 6 pini analogici, 32KB Flash, 2KB RAM
 • Ecosistem vast: shields (extensii hardware), biblioteci pentru senzori, motoare etc.
 
 Variante Arduino populare:
-  Arduino Uno     → standard, pentru începători
-  Arduino Nano    → compact, breadboard-friendly
-  Arduino Mega    → mai mulți pini, mai multă memorie
-  Arduino MKR     → modern, WiFi opțional
+  Arduino Uno — standard, pentru începători
+  Arduino Nano — compact, breadboard-friendly
+  Arduino Mega — mai mulți pini, mai multă memorie
+  Arduino MKR — modern, WiFi opțional
 
 ESP32 (Espressif) — microcontroler cu WiFi + Bluetooth integrat:
 • CPU dual-core Xtensa LX6 la 240MHz
@@ -2116,18 +2137,20 @@ GPIO (General Purpose Input/Output):
 • Tensiune GPIO: 3.3V (atenție, nu 5V — poate deteriora!)
 
 Programarea GPIO în Python (biblioteca RPi.GPIO sau gpiozero):
-  import RPi.GPIO as GPIO
-  GPIO.setmode(GPIO.BCM)
-  GPIO.setup(18, GPIO.OUT)
-  GPIO.output(18, GPIO.HIGH)    # aprinde LED
-  
-  # Cu gpiozero (mai simplu):
-  from gpiozero import LED
-  led = LED(18)
-  led.on()
+~~~python
+import RPi.GPIO as GPIO
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(18, GPIO.OUT)
+GPIO.output(18, GPIO.HIGH)    # aprinde LED
+
+# Cu gpiozero (mai simplu):
+from gpiozero import LED
+led = LED(18)
+led.on()
+~~~
 
 HAT-uri (Hardware Attached on Top) — extensii oficiale pentru Raspberry Pi:
-  Sense HAT (senzori + LED matrix), Camera Module, Display oficial etc.
+Sense HAT (senzori + LED matrix), Camera Module, Display oficial etc.
 
 Raspberry Pi Zero 2W — versiune ultra-compactă ($15), perfect pentru IoT`
       },
@@ -2146,7 +2169,7 @@ Raspberry Pi Zero 2W — versiune ultra-compactă ($15), perfect pentru IoT`
 Protocoale wireless:
 • WiFi (802.11) — acces la Internet (ESP32, Raspberry Pi)
 • Bluetooth/BLE — comunicare cu dispozitive mobile, distanță mică
-• LoRa/LoRaWAN — raza lungă (km), consum mic, ideal IoT rural
+• LoRa/LoRaWAN — rază lungă (km), consum mic, ideal IoT rural
 • Zigbee — mesh network, consum mic, automatizare casă
 • NRF24L01 — radio 2.4GHz, distanță medie, ieftin
 

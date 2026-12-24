@@ -1,257 +1,126 @@
-import { useState, useEffect, useCallback } from 'react'
-import { chapters } from './chaptersData'
-import styles from './App.module.css'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import Header from './components/Header.jsx'
+import { chapters } from './content/book.js'
+import { clearHighlight, highlight } from './lib/highlight.js'
+import { go, parseHash, replace, toChapter, toContents, toSection, useHash } from './lib/route.js'
+import Chapter from './views/Chapter.jsx'
+import Contents from './views/Contents.jsx'
+import Search from './views/Search.jsx'
+import TermIndex from './views/TermIndex.jsx'
 
-// ─── Content Renderer ───────────────────────────────────────────────────────
+const SITE = 'Utilizarea Sistemelor de Operare'
 
-function renderContent(content) {
-  const lines = content.split('\n')
-  const elements = []
-  let i = 0
-
-  while (i < lines.length) {
-    const line = lines[i]
-
-    // Table: lines starting with |
-    if (line.trim().startsWith('|')) {
-      const tableLines = []
-      while (i < lines.length && lines[i].trim().startsWith('|')) {
-        tableLines.push(lines[i])
-        i++
-      }
-      const rows = tableLines.filter(l => !l.match(/^\s*\|[-| :]+\|\s*$/))
-      if (rows.length > 0) {
-        elements.push(
-          <div key={`t${i}`} className={styles.tableWrap}>
-            <table className={styles.table}>
-              <tbody>
-                {rows.map((row, ri) => {
-                  const cells = row.split('|').slice(1, -1)
-                  return (
-                    <tr key={ri} className={ri === 0 ? styles.tableHead : ''}>
-                      {cells.map((cell, ci) =>
-                        ri === 0
-                          ? <th key={ci}>{cell.trim()}</th>
-                          : <td key={ci}>{cell.trim()}</td>
-                      )}
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )
-      }
-      continue
-    }
-
-    // Code block: 2+ spaces indent (but not bullet)
-    if (line.match(/^ {2,}/) && line.trim().length > 0 && !line.trim().startsWith('•')) {
-      const codeLines = []
-      while (i < lines.length && (lines[i].match(/^ {2,}/) || (lines[i].trim() === '' && codeLines.length > 0))) {
-        codeLines.push(lines[i])
-        i++
-      }
-      while (codeLines.length > 0 && codeLines[codeLines.length - 1].trim() === '') codeLines.pop()
-      if (codeLines.length > 0) {
-        elements.push(
-          <pre key={`c${i}`} className={styles.codeBlock}>
-            {codeLines.join('\n')}
-          </pre>
-        )
-      }
-      continue
-    }
-
-    // Non-empty line
-    if (line.trim().length > 0) {
-      const isBullet = line.trim().startsWith('•')
-      elements.push(
-        <p key={`p${i}`} className={isBullet ? styles.bullet : styles.para}>
-          {line.trim()}
-        </p>
-      )
-    }
-    i++
+function titleOf(route, chapter) {
+  if (chapter) {
+    const s = chapter.sections[route.section - 1]
+    return s ? `${s.ref} ${s.title} | ${chapter.title}` : `${chapter.num}. ${chapter.title} | USO`
   }
-
-  return elements
+  if (route.page === 'search') return route.q ? `Caută: ${route.q} | USO` : 'Caută | USO'
+  if (route.page === 'index') return 'Index de termeni | USO'
+  return `USO | ${SITE}`
 }
 
-// ─── Section Block ───────────────────────────────────────────────────────────
-
-function SectionBlock({ section, index }) {
-  const [open, setOpen] = useState(index === 0)
-  return (
-    <div className={`${styles.section} ${open ? styles.sectionOpen : ''}`}>
-      <button className={styles.sectionBtn} onClick={() => setOpen(o => !o)}>
-        <span className={styles.sectionTitle}>{section.title}</span>
-        <span className={styles.sectionChevron}>{open ? '▼' : '▶'}</span>
-      </button>
-      {open && (
-        <div className={styles.sectionBody}>
-          {renderContent(section.content)}
-        </div>
-      )}
-    </div>
-  )
+// Duce pagina la secțiunea sau termenul din adresă
+function scrollToRoute(route) {
+  const section = route.section && document.getElementById(`sectiunea-${route.section}`)
+  const hit = section && route.t ? highlight(section, route.t) : null
+  if (hit && hit.tagName !== 'H2') hit.scrollIntoView({ block: 'center' })
+  else if (section) section.scrollIntoView()
+  else window.scrollTo(0, 0)
 }
-
-// ─── Chapter Card ────────────────────────────────────────────────────────────
-
-function ChapterCard({ chapter, onClick }) {
-  return (
-    <button
-      className={styles.card}
-      style={{ '--col': chapter.color }}
-      onClick={() => onClick(chapter)}
-    >
-      <span className={styles.cardIcon}>{chapter.icon}</span>
-      <div className={styles.cardBody}>
-        <span className={styles.cardNum}>Capitol {chapter.num}</span>
-        <span className={styles.cardTitle}>{chapter.label}</span>
-        <span className={styles.cardSummary}>{chapter.summary}</span>
-      </div>
-      <span className={styles.cardArrow}>→</span>
-    </button>
-  )
-}
-
-// ─── Chapter Detail ──────────────────────────────────────────────────────────
-
-function ChapterDetail({ chapter, onBack }) {
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }) }, [chapter])
-
-  return (
-    <div className={styles.detail}>
-      <button className={styles.backBtn} onClick={onBack}>
-        ← Înapoi
-      </button>
-
-      <div className={styles.detailHero} style={{ '--col': chapter.color }}>
-        <div className={styles.detailEmoji}>{chapter.icon}</div>
-        <div className={styles.detailMeta}>
-          <span className={styles.detailCap}>Capitolul {chapter.num}</span>
-          <h1 className={styles.detailTitle}>{chapter.label}</h1>
-          <p className={styles.detailSummary}>{chapter.summary}</p>
-        </div>
-      </div>
-
-      <div className={styles.detailContent}>
-        <h2 className={styles.blockHeading}>📖 Conținut</h2>
-        {chapter.sections.map((s, i) => (
-          <SectionBlock key={i} section={s} index={i} />
-        ))}
-
-        <h2 className={styles.blockHeading} style={{ marginTop: '2rem' }}>🔑 Termeni cheie</h2>
-        <div className={styles.terms}>
-          {chapter.keyTerms.map((t, i) => (
-            <span key={i} className={styles.term} style={{ '--col': chapter.color }}>{t}</span>
-          ))}
-        </div>
-      </div>
-
-      <button className={styles.backBtn} style={{ marginTop: '2rem' }} onClick={onBack}>
-        ← Înapoi la capitole
-      </button>
-    </div>
-  )
-}
-
-// ─── App ─────────────────────────────────────────────────────────────────────
 
 export default function App() {
-  const [selected, setSelected] = useState(null)
-  const [query, setQuery] = useState('')
+  const hash = useHash()
+  const route = useMemo(() => parseHash(hash), [hash])
+  const chapter = route.page === 'chapter' ? chapters[route.chapter] : null
+  const first = useRef(true)
 
-  const filtered = chapters.filter(ch => {
-    const q = query.toLowerCase()
-    return (
-      ch.label.toLowerCase().includes(q) ||
-      ch.summary.toLowerCase().includes(q) ||
-      ch.keyTerms.some(t => t.toLowerCase().includes(q))
-    )
-  })
+  useEffect(() => { document.title = titleOf(route, chapter) }, [route, chapter])
 
-  const handleKey = useCallback(e => {
-    if (e.key === 'Escape' && selected) setSelected(null)
-  }, [selected])
+  // Poziția din pagină se ține în istoricul browserului, pentru Înapoi și Reîncarcă
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual'
+    let timer
+    const save = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => window.history.replaceState({ y: window.scrollY }, ''), 150)
+    }
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [])
+
+  useLayoutEffect(() => {
+    clearHighlight()
+    const y = window.history.state?.y
+    const place = () => {
+      scrollToRoute(route)
+      if (y != null) window.scrollTo(0, y)
+    }
+    place()
+    // Fonturile încărcate mai târziu schimbă înălțimea textului, așa că poziția
+    // se așază din nou, dacă cititorul n-a început deja să deruleze
+    let waiting = document.fonts.status === 'loading'
+    const stop = () => { waiting = false }
+    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    if (waiting) {
+      inputs.forEach(n => window.addEventListener(n, stop, { once: true, passive: true }))
+      document.fonts.ready.then(() => { if (waiting) place() })
+    }
+    if (!first.current && route.page !== 'search') {
+      const heading = document.getElementById(`titlu-${route.section}`) || document.querySelector('main h1')
+      heading?.focus({ preventScroll: true })
+    }
+    first.current = false
+    return () => {
+      stop()
+      inputs.forEach(n => window.removeEventListener(n, stop))
+    }
+  }, [route])
 
   useEffect(() => {
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [handleKey])
+    const onKey = e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !chapter) return
+      if (route.t) replace(toSection(chapter.sections[route.section - 1] || chapter.sections[0]), { keepScroll: true })
+      else go(toContents)
+    }
+    // Un link către adresa curentă nu declanșează hashchange, dar trebuie să deruleze
+    const onClick = e => {
+      const a = e.target.closest?.('a[href^="#/"]')
+      if (a && a.getAttribute('href') === window.location.hash) scrollToRoute(route)
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('click', onClick)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('click', onClick)
+    }
+  }, [route, chapter])
+
+  let view
+  if (chapter) view = <Chapter key={chapter.num} chapter={chapter} />
+  else if (route.page === 'contents') view = <Contents />
+  else if (route.page === 'index') view = <TermIndex />
+  else if (route.page === 'search') view = <Search query={route.q} />
+  else {
+    view = (
+      <div className="paper results">
+        <h1 tabIndex={-1}>Pagina nu există</h1>
+        <p>
+          Capitolele merg de la 0 la {chapters.length - 1}. Alege unul din <a href={toContents}>cuprins</a> sau
+          începe cu <a href={toChapter(0)}>{chapters[0].title}</a>.
+        </p>
+      </div>
+    )
+  }
 
   return (
-    <div className={styles.app}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <div className={styles.logo}>
-            <span className={styles.logoIcon}>🐧</span>
-            <div>
-              <span className={styles.logoTitle}>USO</span>
-              <span className={styles.logoSub}>Utilizarea Sistemelor de Operare</span>
-            </div>
-          </div>
-          {selected && (
-            <button className={styles.headerBack} onClick={() => setSelected(null)}>
-              ← Capitole
-            </button>
-          )}
-        </div>
-      </header>
-
-      <main className={styles.main}>
-        {selected ? (
-          <ChapterDetail chapter={selected} onBack={() => setSelected(null)} />
-        ) : (
-          <>
-            <div className={styles.hero}>
-              <h2 className={styles.heroTitle}>Rezumate clare, structurate pe capitole</h2>
-              <p className={styles.heroSub}>
-                Materia de <strong>Utilizarea Sistemelor de Operare</strong> organizată pentru studiu eficient.
-              </p>
-              <div className={styles.searchWrap}>
-                <span>🔍</span>
-                <input
-                  className={styles.searchInput}
-                  type="text"
-                  placeholder="Caută capitol, comandă, concept..."
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                />
-                {query && (
-                  <button className={styles.clearBtn} onClick={() => setQuery('')}>✕</button>
-                )}
-              </div>
-            </div>
-
-            {filtered.length === 0 ? (
-              <div className={styles.empty}>
-                <span>😕</span>
-                <p>Niciun rezultat pentru <strong>"{query}"</strong></p>
-                <button onClick={() => setQuery('')}>Șterge filtrul</button>
-              </div>
-            ) : (
-              <div className={styles.grid}>
-                {filtered.map(ch => (
-                  <ChapterCard key={ch.id} chapter={ch} onClick={setSelected} />
-                ))}
-              </div>
-            )}
-
-            <div className={styles.stats}>
-              <span>📚 {chapters.length} capitole</span>
-              <span>📝 {chapters.reduce((a, c) => a + c.sections.length, 0)} secțiuni</span>
-              <span>🔑 {chapters.reduce((a, c) => a + c.keyTerms.length, 0)} termeni</span>
-            </div>
-          </>
-        )}
-      </main>
-
-      <footer className={styles.footer}>
-        <p>📚 Platformă educațională USO · Material didactic pentru studenți</p>
-      </footer>
-    </div>
+    <>
+      <a className="skip" href="#continut" onClick={e => { e.preventDefault(); document.querySelector('main h1').focus() }}>
+        Sari la conținut
+      </a>
+      <Header route={route} />
+      <main id="continut">{view}</main>
+      <footer className="site-foot">Material didactic pentru studenți. {SITE}.</footer>
+    </>
   )
 }
