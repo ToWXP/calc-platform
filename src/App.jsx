@@ -1,10 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Header from './components/Header.jsx'
-import { chapters } from './content/book.js'
+import Shortcuts from './components/Shortcuts.jsx'
+import { chapters, loadBook, useChapter } from './content/book.js'
 import { clearHighlight, highlight } from './lib/highlight.js'
-import { go, parseHash, replace, toChapter, toContents, toSection, useHash } from './lib/route.js'
+import { onKey } from './lib/keys.js'
+import { go, parseHash, replace, toChapter, toContents, toData, toSection, useHash } from './lib/route.js'
 import Chapter from './views/Chapter.jsx'
+import Commands from './views/Commands.jsx'
 import Contents from './views/Contents.jsx'
+import Data from './views/Data.jsx'
+import Practice from './views/Practice.jsx'
 import Search from './views/Search.jsx'
 import TermIndex from './views/TermIndex.jsx'
 
@@ -12,17 +17,20 @@ const SITE = 'Utilizarea Sistemelor de Operare'
 
 function titleOf(route, chapter) {
   if (chapter) {
-    const s = chapter.sections[route.section - 1]
+    const extra = { exercitii: 'Exerciții', intrebari: 'Întrebări' }[route.slug]
+    if (extra) return `${extra} | ${chapter.num}. ${chapter.title}`
+    const s = chapter.sections.find(x => x.slug === route.slug)
     return s ? `${s.ref} ${s.title} | ${chapter.title}` : `${chapter.num}. ${chapter.title} | USO`
   }
   if (route.page === 'search') return route.q ? `Caută: ${route.q} | USO` : 'Caută | USO'
-  if (route.page === 'index') return 'Index de termeni | USO'
+  const names = { index: 'Index de termeni', practice: 'Recapitulare', commands: 'Comenzi', data: 'Notele și datele tale' }
+  if (names[route.page]) return `${names[route.page]} | USO`
   return `USO | ${SITE}`
 }
 
 // Duce pagina la secțiunea sau termenul din adresă
 function scrollToRoute(route) {
-  const section = route.section && document.getElementById(`sectiunea-${route.section}`)
+  const section = route.slug && document.getElementById(route.slug)
   const hit = section && route.t ? highlight(section, route.t) : null
   if (hit && hit.tagName !== 'H2') hit.scrollIntoView({ block: 'center' })
   else if (section) section.scrollIntoView()
@@ -33,6 +41,9 @@ export default function App() {
   const hash = useHash()
   const route = useMemo(() => parseHash(hash), [hash])
   const chapter = route.page === 'chapter' ? chapters[route.chapter] : null
+  const { value: book, error } = useChapter(chapter ? chapter.num : null)
+  const waiting = Boolean(chapter) && !book && !error
+  const [help, setHelp] = useState(false)
   const first = useRef(true)
 
   useEffect(() => { document.title = titleOf(route, chapter) }, [route, chapter])
@@ -49,7 +60,17 @@ export default function App() {
     return () => window.removeEventListener('scroll', save)
   }, [])
 
+  // Restul capitolelor se încarcă în fundal, pentru căutare
+  useEffect(() => {
+    if (navigator.connection?.saveData) return undefined
+    const later = window.requestIdleCallback || (f => setTimeout(f, 1500))
+    const cancel = window.cancelIdleCallback || clearTimeout
+    const id = later(() => loadBook().catch(() => {}))
+    return () => cancel(id)
+  }, [])
+
   useLayoutEffect(() => {
+    if (waiting) return undefined
     clearHighlight()
     const y = window.history.state?.y
     const place = () => {
@@ -59,15 +80,15 @@ export default function App() {
     place()
     // Fonturile încărcate mai târziu schimbă înălțimea textului, așa că poziția
     // se așază din nou, dacă cititorul n-a început deja să deruleze
-    let waiting = document.fonts.status === 'loading'
-    const stop = () => { waiting = false }
+    let pending = document.fonts.status === 'loading'
+    const stop = () => { pending = false }
     const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown']
-    if (waiting) {
+    if (pending) {
       inputs.forEach(n => window.addEventListener(n, stop, { once: true, passive: true }))
-      document.fonts.ready.then(() => { if (waiting) place() })
+      document.fonts.ready.then(() => { if (pending) place() })
     }
-    if (!first.current && route.page !== 'search') {
-      const heading = document.getElementById(`titlu-${route.section}`) || document.querySelector('main h1')
+    if (!first.current && route.page !== 'search' && route.page !== 'commands') {
+      const heading = document.getElementById(`titlu-${route.slug}`) || document.querySelector('main h1')
       heading?.focus({ preventScroll: true })
     }
     first.current = false
@@ -75,12 +96,15 @@ export default function App() {
       stop()
       inputs.forEach(n => window.removeEventListener(n, stop))
     }
-  }, [route])
+  }, [route, waiting])
+
+  useEffect(() => onKey({ '?': () => setHelp(true) }), [])
 
   useEffect(() => {
-    const onKey = e => {
-      if (e.key !== 'Escape' || e.defaultPrevented || !chapter) return
-      if (route.t) replace(toSection(chapter.sections[route.section - 1] || chapter.sections[0]), { keepScroll: true })
+    const onEscape = e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !chapter || document.querySelector('dialog[open]')) return
+      if (e.target.closest?.('textarea')) { e.target.blur(); return }
+      if (route.t) replace(toSection({ chapter: chapter.num, slug: route.slug || 'sectiunea-1' }), { keepScroll: true })
       else go(toContents)
     }
     // Un link către adresa curentă nu declanșează hashchange, dar trebuie să deruleze
@@ -88,18 +112,21 @@ export default function App() {
       const a = e.target.closest?.('a[href^="#/"]')
       if (a && a.getAttribute('href') === window.location.hash) scrollToRoute(route)
     }
-    window.addEventListener('keydown', onKey)
+    window.addEventListener('keydown', onEscape)
     window.addEventListener('click', onClick)
     return () => {
-      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onEscape)
       window.removeEventListener('click', onClick)
     }
   }, [route, chapter])
 
   let view
-  if (chapter) view = <Chapter key={chapter.num} chapter={chapter} />
+  if (chapter) view = <Chapter key={chapter.num} chapter={chapter} book={book} error={error} />
   else if (route.page === 'contents') view = <Contents />
   else if (route.page === 'index') view = <TermIndex />
+  else if (route.page === 'practice') view = <Practice key={route.scope ?? 'toate'} scope={route.scope} />
+  else if (route.page === 'commands') view = <Commands query={route.q} scope={route.scope} />
+  else if (route.page === 'data') view = <Data />
   else if (route.page === 'search') view = <Search query={route.q} />
   else {
     view = (
@@ -120,7 +147,14 @@ export default function App() {
       </a>
       <Header route={route} />
       <main id="continut">{view}</main>
-      <footer className="site-foot">Material didactic pentru studenți. {SITE}.</footer>
+      <footer className="site-foot">
+        <p>Material didactic pentru studenți.</p>
+        <p>
+          <a href={toData}>Notele și datele tale</a>
+          <button type="button" className="link" onClick={() => setHelp(true)}>Scurtături de tastatură</button>
+        </p>
+      </footer>
+      {help && <Shortcuts onClose={() => setHelp(false)} />}
     </>
   )
 }

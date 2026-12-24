@@ -14,6 +14,9 @@ const PATH = String.raw`(?:~|\.{1,2})?/[A-Za-z@*][\w.\-@*/]*[\w*/]|(?:~|\.{1,2})
 
 // Ordinea contează: prima alternativă care se potrivește câștigă.
 const TOKENS = new RegExp([
+  '`(?<marked>[^`]+)`',
+  // [7.4]: trimitere la altă secțiune
+  String.raw`\[(?<ref>\d{1,2}\.\d)\]`,
   `(?<key>(?<![\\p{L}\\d+])${KEY})`,
   '(?<code>' + [
     `${NOT_AFTER}(?:${phrases})(?![\\p{L}\\d])`,
@@ -37,18 +40,26 @@ const TOKENS = new RegExp([
   ].join('|') + ')',
 ].join('|'), 'gu')
 
-// Împarte un text în bucăți: { t: 'text' | 'code' | 'key', s }
+const KEYS = new RegExp(`^(?:${KEY}|(?:Ctrl|Alt|Shift|Host)\\+\\S+|Esc|Enter|Tab)$`, 'u')
+
+// Împarte un text în bucăți: { t: 'text' | 'code' | 'key' | 'ref', s }.
+// Ce e scris între `...` e mereu cod; restul comenzilor se recunosc singure.
 export function tokenize(text) {
   const out = []
   let at = 0
   for (const m of text.matchAll(TOKENS)) {
     if (m.index > at) out.push({ t: 'text', s: text.slice(at, m.index) })
-    out.push({ t: m.groups.key ? 'key' : 'code', s: m[0] })
+    const s = m.groups.marked ?? m.groups.ref ?? m[0]
+    if (m.groups.ref) out.push({ t: 'ref', s })
+    else out.push({ t: m.groups.key || (m.groups.marked && KEYS.test(s)) ? 'key' : 'code', s })
     at = m.index + m[0].length
   }
   if (at < text.length) out.push({ t: 'text', s: text.slice(at) })
   return out
 }
+
+// Textul fără semnele `...` și [7.4]
+export const unmark = text => text.replace(/`([^`]+)`|\[(\d{1,2}\.\d)\]/g, '$1$2')
 
 export const plainText = b => {
   switch (b.type) {

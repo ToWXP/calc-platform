@@ -1,4 +1,4 @@
-import { chapters, allSections } from '../content/book.js'
+import { chapters, isComplete, loadedChapters } from '../content/book.js'
 import { fold, plans, hasAll, rangesIn } from './match.js'
 
 function scoreSection(sec, plan, query = '') {
@@ -21,14 +21,17 @@ function scoreSection(sec, plan, query = '') {
 const sectionMatches = (sec, plan) =>
   plan.every(p => hasAll(sec.title, [p]) || sec.units.some(u => hasAll(u.text, [p])))
 
-// Rezultatele pentru o interogare, cele mai potrivite întâi.
+const sectionsOf = list => list.flatMap(c => c.sections)
+
+// Rezultatele pentru o interogare, cele mai potrivite întâi. Exercițiile și
+// întrebările unui capitol vin după secțiunile la fel de potrivite.
 export function search(query) {
   for (const plan of plans(query)) {
     const inChapters = chapters.filter(c => hasAll(c.title, plan))
-    const sections = allSections
+    const sections = loadedChapters().flatMap(c => [...c.sections, ...c.extras])
       .filter(sec => sectionMatches(sec, plan))
       .map(sec => scoreSection(sec, plan, query.trim()))
-      .sort((a, b) => b.score - a.score)
+      .sort((a, b) => b.score - (b.sec.ref ? 0 : 8) - a.score + (a.sec.ref ? 0 : 8))
     if (inChapters.length || sections.length) return { plan, chapters: inChapters, sections }
   }
   return { plan: [], chapters: [], sections: [] }
@@ -51,13 +54,23 @@ const WORDING = {
   '0:sistem de operare': 'Sistemul de operare este',
   '0:kernel': 'kernel (nucleu)',
   '0:GNU/Linux': 'se numește GNU/Linux',
+  '0:mașină virtuală': 'Mașină virtuală (cap. 14)',
   '2:fișier': 'Fișier (file)',
+  '2:director': 'Director (folder',
+  '6:Makefile': 'fișier Makefile',
+  '6:merge': 'git merge',
+  '7:grep': "grep 'pattern' fișier",
   '8:PCIe': 'Plăci de extensie (PCIe)',
+  '11:Internet': 'Internetul este',
   '11:ip': 'ip addr show',
+  '11:IPv4': 'Adresare IPv4',
+  '11:IPv6': 'IPv6: 128 biți',
   '12:Ed25519': 'ECC/Ed25519',
   '12:cheie privată': 'Cheia privată: SECRETĂ',
+  '12:certificat': 'Certificate X.509',
   '14:guest': 'guest / mașina virtuală',
   '14:host': 'host / mașina fizică',
+  '15:ARM': 'ARM Cortex-A72',
 }
 
 const best = (sections, plan) =>
@@ -76,8 +89,11 @@ export function locateTerm(chapter, term) {
     const options = plans(t).slice(0, 2)
     const sec =
       options.map(p => best(chapter.sections, p)).find(Boolean) ||
-      options.map(p => best(allSections, p)).find(Boolean)
-    cache.set(key, sec ? { sec, t } : null)
+      options.map(p => best(sectionsOf(loadedChapters()), p)).find(Boolean)
+    const place = sec ? { sec, t } : null
+    // Cât timp lipsesc capitole, un rezultat gol nu e definitiv
+    if (!place && !isComplete()) return null
+    cache.set(key, place)
   }
   return cache.get(key)
 }
@@ -85,7 +101,7 @@ export function locateTerm(chapter, term) {
 // Indexul de la sfârșitul cărții: litera -> termeni -> secțiuni
 export function buildIndex() {
   const entries = new Map()
-  for (const ch of chapters) {
+  for (const ch of loadedChapters()) {
     for (const term of ch.keyTerms) {
       const key = /^[A-Z\d]{2,}$/.test(term) ? term : fold(term)
       if (!entries.has(key)) entries.set(key, { term, refs: [] })

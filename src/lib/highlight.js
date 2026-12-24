@@ -1,6 +1,6 @@
 import { plans, hasAll, rangesIn } from './match.js'
 
-const BLOCK = 'p, li, h2, dt, dd, td, th, pre, div'
+const BLOCK = 'p, li, h2, h3, summary, dt, dd, td, th, pre, div'
 
 // Găsește textul căutat în secțiune, îl evidențiază și întoarce elementul la
 // care trebuie derulat. Folosește CSS Custom Highlight, deci nu schimbă DOM-ul.
@@ -14,7 +14,7 @@ export function highlight(root, query) {
   let block = null
   while (walker.nextNode()) {
     const node = walker.currentNode
-    if (node.parentElement.closest('button')) continue
+    if (node.parentElement.closest('button, .section-tools, textarea')) continue
     const own = node.parentElement.closest(BLOCK)
     if (block && own !== block) text += '\n'
     block = own
@@ -38,8 +38,12 @@ export function highlight(root, query) {
   })
 
   // Locul unde termenul e explicat, dacă există, altfel prima apariție
-  const target = ranges.find(r => r.startContainer.parentElement.closest('.term, h2')) || ranges[0]
+  const within = where => ranges.find(r => r.startContainer.parentElement.closest(where))
+  const target = within('.term, td:first-child') || within('h2, h3') || ranges[0]
   const el = target.startContainer.parentElement.closest(BLOCK) || root
+  // Textul poate fi într-o rezolvare sau într-un răspuns închis
+  const closed = el.closest('details:not([open])')
+  if (closed && !el.closest('summary')) closed.open = true
   if (window.CSS?.highlights) CSS.highlights.set('gasit', new Highlight(...ranges))
   else el.dataset.gasit = ''
   return el

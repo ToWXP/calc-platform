@@ -12,14 +12,19 @@ export const COMMANDS = new Set(`
   read readonly renice rm rpm rsync scp sed sensors sftp sha256sum snap sort ss ssh ssh-copy-id
   ssh-keygen su sudo swapon systemctl tail tar top touch tr traceroute tune2fs type ufw umask umount
   uniq unset until unzip update-grub useradd userdel usermod VBoxManage vgcreate virsh virt-manager vmstat wc
-  wget which while xargs zip qemu-system-aarch64 arm-linux-gnueabihf-gcc
+  wget which while xargs zip adduser apt-mark basename chage debsums diff dirname efibootmgr fail2ban-client
+  file findmnt flock getent getfacl getopts gpasswd groupadd gsettings hdparm help ionice ln lsof man mktemp
+  namei nc nm nproc readlink realpath resolvectl rmdir setfacl shellcheck smartctl ssh-add stat strace sync
+  systemd-analyze systemd-detect-virt tee timeout tmux tracepath trap truncate uname update-initramfs uptime
+  valgrind visudo who last xdg-open qemu-system-aarch64 arm-linux-gnueabihf-gcc
 `.trim().split(/\s+/))
 
 // Comenzi care sunt și cuvinte obișnuite: în mijlocul unei fraze nu se
 // marchează decât dacă urmează o opțiune (top -u), nu și singure.
 export const AMBIGUOUS = new Set(['at', 'top', 'find', 'make', 'host', 'id', 'ip', 'for', 'if', 'go', 'more', 'less',
   'type', 'read', 'head', 'tail', 'sort', 'history', 'snap', 'free', 'nice', 'kill', 'which', 'mount', 'env', 'export',
-  'bash', 'docker', 'git', 'zip', 'parallel', 'parted', 'sensors', 'jobs', 'echo', 'su', 'gem', 'cargo', 'flatpak', 'readonly', 'touch', 'break', 'continue', 'case', 'while', 'until', 'exit'])
+  'bash', 'docker', 'git', 'zip', 'parallel', 'parted', 'sensors', 'jobs', 'echo', 'su', 'gem', 'cargo', 'flatpak', 'readonly', 'touch', 'break', 'continue', 'case', 'while', 'until', 'exit', 'diff',
+  'file', 'help', 'last', 'man', 'nc', 'stat', 'sync', 'timeout', 'trap', 'who'])
 
 // Fragmente din mijlocul textului pe care regulile din inline.js nu le-ar
 // recunoaște întregi. Se compară literal.

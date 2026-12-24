@@ -1,26 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
-import { go, replace, toContents, toIndex, toSearch } from '../lib/route.js'
-import { SearchIcon } from './Icons.jsx'
+import { go, replace, toCommands, toContents, toIndex, toPractice, toSearch } from '../lib/route.js'
+import { onKey } from '../lib/keys.js'
+import { DownIcon, SearchIcon } from './Icons.jsx'
+
+const PAGES = [
+  ['contents', toContents, 'Cuprins'],
+  ['practice', toPractice(), 'Recapitulare'],
+  ['commands', toCommands(), 'Comenzi'],
+  ['index', toIndex, 'Index'],
+]
+
+const Links = ({ page, onPick }) => PAGES.map(([name, href, text]) => (
+  <a key={name} href={href} aria-current={page === name ? 'page' : undefined} onClick={onPick}>{text}</a>
+))
 
 export default function Header({ route }) {
   const input = useRef()
+  const menu = useRef()
   const onSearch = route.page === 'search'
   const [query, setQuery] = useState(onSearch ? route.q : '')
 
   // Înapoi/Înainte și linkurile schimbă interogarea din adresă
   useEffect(() => setQuery(onSearch ? route.q : ''), [onSearch, route.q])
 
+  useEffect(() => onKey({ '/': () => { input.current.focus(); input.current.select() } }), [])
   useEffect(() => {
-    const onKey = e => {
-      const typing = e.target.closest?.('input, textarea, select, [contenteditable]')
-      if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault()
-        input.current.focus()
-        input.current.select()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const outside = e => { if (!menu.current.contains(e.target)) menu.current.open = false }
+    window.addEventListener('pointerdown', outside)
+    return () => window.removeEventListener('pointerdown', outside)
   }, [])
 
   const change = value => {
@@ -53,9 +60,13 @@ export default function Header({ route }) {
           <b>USO</b>{route.page !== 'contents' && <span>Utilizarea Sistemelor de Operare</span>}
         </a>
         <nav aria-label="Pagini">
-          <a href={toContents} aria-current={route.page === 'contents' ? 'page' : undefined}>Cuprins</a>
-          <a href={toIndex} aria-current={route.page === 'index' ? 'page' : undefined}>Index</a>
+          <Links page={route.page} />
         </nav>
+        <details className="menu" ref={menu}
+          onKeyDown={e => { if (e.key === 'Escape' && menu.current.open) { e.stopPropagation(); menu.current.open = false; menu.current.firstChild.focus() } }}>
+          <summary>Meniu <DownIcon /></summary>
+          <nav aria-label="Pagini"><Links page={route.page} onPick={() => { menu.current.open = false }} /></nav>
+        </details>
         <form className="search" role="search" onSubmit={submit}>
           <SearchIcon />
           <input ref={input} type="search" value={query} placeholder="Caută în capitole"

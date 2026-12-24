@@ -15,3 +15,9 @@ export function saveLast(chapter, section) {
     localStorage.setItem(KEY, JSON.stringify({ chapter, section }))
   } catch { /* stocarea poate fi dezactivată */ }
 }
+
+export function clearLast() {
+  try {
+    localStorage.removeItem(KEY)
+  } catch { /* nu e nimic de șters */ }
+}

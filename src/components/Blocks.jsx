@@ -1,18 +1,26 @@
-import { Fragment } from 'react'
+import { Fragment, memo } from 'react'
 import { isCommand } from '../content/commands.js'
+import { sectionByRef } from '../content/book.js'
 import { tokenize } from '../content/inline.js'
 import { splitTerm } from '../content/parse.js'
+import { commandsIn, promptOf } from '../content/terminal.js'
+import { toSection } from '../lib/route.js'
 import CopyButton from './CopyButton.jsx'
+
+const Ref = ({ to }) => {
+  const sec = sectionByRef.get(to)
+  return sec ? <a className="ref-link" href={toSection(sec)} title={sec.title}>{to}</a> : to
+}
 
 export const Inline = ({ text }) =>
   tokenize(text).map((x, i) =>
-    x.t === 'code' ? <code key={i} className={x.s.length <= 18 ? 'short-code' : undefined}>{x.s}</code>
+    x.t === 'ref' ? <Ref key={i} to={x.s} /> : x.t === 'code' ? <code key={i} className={x.s.length <= 18 ? 'short-code' : undefined}>{x.s}</code>
       : x.t === 'key' ? <kbd key={i}>{x.s}</kbd>
         : <Fragment key={i}>{x.s}</Fragment>)
 
 // Comanda sau termenul explicat. "su (switch user)" are cod doar la început,
 // iar "wc -l / -w" și "chmod 4755 fișier sau chmod u+s fișier" sunt variante.
-function Term({ term, code }) {
+export function Term({ term, code }) {
   if (!code) return <span className="term"><Inline text={term} /></span>
   const named = term.match(/^(\S+) (\([a-z ]+\))$/)
   if (named) return <span className="term"><code>{named[1]}</code> {named[2]}</span>
@@ -95,12 +103,36 @@ const CodeLine = ({ text }) => {
   return <>{m[1] && <span className="tab">{m[1]}</span>}{m[2]}{m[3] && <span className="comment">{m[3]}</span>}{'\n'}</>
 }
 
-const Code = ({ text }) => (
+// O sesiune de terminal: comenzile se deosebesc de rezultat și se copiază singure
+function Terminal({ text }) {
+  const commands = commandsIn(text)
+  let inside = false
+  return (
+    <div className="listing terminal">
+      <pre><code>
+        {text.split('\n').map((line, i) => {
+          const prompt = promptOf(line)
+          inside = prompt ? true : inside && commands.rows.has(i)
+          const rest = prompt ? line.slice(prompt.length) : line
+          return (
+            <Fragment key={i}>
+              {prompt && <span className="prompt">{prompt}</span>}
+              {inside ? <b><CodeLine text={rest} /></b> : `${rest}\n`}
+            </Fragment>
+          )
+        })}
+      </code></pre>
+      {commands.text && <CopyButton text={commands.text} label="Copiază comenzile, fără rezultat" showText />}
+    </div>
+  )
+}
+
+const Code = ({ text, lang }) => (lang === 'terminal' ? <Terminal text={text} /> : (
   <div className="listing">
     <pre><code>{text.split('\n').map((l, i) => <CodeLine key={i} text={l} />)}</code></pre>
     <CopyButton text={text} label="Copiază codul" showText />
   </div>
-)
+))
 
 function Para({ text, lead }) {
   const t = splitTerm(text)
@@ -118,11 +150,19 @@ function Note({ text }) {
   return <p className="note">{m ? <><span className="term">{m[1]}</span> <Inline text={m[2]} /></> : <Inline text={text} />}</p>
 }
 
-const KINDS = { para: Para, note: Note, code: Code, table: Table, rows: Rows, list: List, steps: Steps }
+const Head = ({ text }) => <h3><Inline text={text} /></h3>
 
-export default function Blocks({ blocks }) {
-  return blocks.map((b, i) => {
+const Warning = ({ text }) => {
+  const [, word, rest] = text.match(/^(\S+:) (.*)$/) || [null, 'Atenție:', text]
+  return <p className="warning"><strong>{word}</strong> <Inline text={rest} /></p>
+}
+
+const KINDS = { head: Head, warning: Warning, para: Para, note: Note, code: Code, table: Table, rows: Rows, list: List, steps: Steps }
+
+const Blocks = memo(({ blocks }) =>
+  blocks.map((b, i) => {
     const Kind = KINDS[b.type]
     return <Kind key={i} {...b} />
-  })
-}
+  }))
+
+export default Blocks

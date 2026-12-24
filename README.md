@@ -32,17 +32,42 @@ Live: **[ToWXP.github.io/calc-platform](https://ToWXP.github.io/calc-platform)**
 | `#/` | cuprins |
 | `#/capitol-4` | capitolul 4 |
 | `#/capitol-4/sectiunea-3` | secțiunea 4.3 |
+| `#/capitol-4/exercitii` | exercițiile capitolului 4 |
+| `#/capitol-4/intrebari` | întrebările capitolului 4 |
+| `#/recapitulare?capitol=4` | recapitulare, din toate capitolele sau dintr-unul |
+| `#/comenzi?q=tar&capitol=2` | comenzile explicate în capitole |
 | `#/index` | index de termeni |
 | `#/cauta?q=chmod` | căutare |
+| `#/date` | notele și datele cititorului |
 
-Tasta `/` duce la căutare, `Esc` întoarce la cuprins.
+Tasta `?` arată scurtăturile de tastatură.
+
+## Datele cititorului
+
+Secțiunile bifate, notele și programarea întrebărilor stau numai în `localStorage`, la cheia `uso-date` (`src/lib/store.js`). Dacă textul salvat e deteriorat, se copiază la `uso-date-deteriorate` și se pornește de la zero. Din pagina `#/date` se pot exporta, importa și șterge.
+
+La recapitulare, o întrebare are o treaptă de la 1 la 6 și revine după 1, 3, 7, 16, 35 sau 90 de zile (`src/lib/repeat.js`). „Știam” o urcă o treaptă, „Cu greu” o lasă pe loc, „Nu știam” o duce la prima.
+
+O secțiune e recunoscută după număr, iar o întrebare după textul ei. O secțiune nouă se adaugă deci la sfârșitul capitolului, iar o întrebare reformulată se ia de la capăt.
 
 ## Modificarea textului
 
-Tot textul e în `src/chaptersData.js`. Câmpul `content` al unei secțiuni se scrie așa:
+Fiecare capitol e un fișier din `src/chapters`, de la `00.md` la `15.md`. Capitolele se încarcă separat, la cerere; cuprinsul se face singur din ele, la build.
 
 ```text
-Un paragraf stă lipit de marginea din stânga.
+---
+titlu: Procese
+rezumat: O frază despre capitol.
+termeni: proces | PID | daemon
+---
+
+## 1. Titlul secțiunii
+
+Un paragraf stă lipit de marginea din stânga. Codul se scrie `așa`, iar [4.3] face legătura cu secțiunea 4.3.
+
+### Subtitlu
+
+> Atenție: un avertisment, pentru comenzi care distrug date.
 
 • element de listă
 • termen — explicație
@@ -54,18 +79,36 @@ Un paragraf stă lipit de marginea din stânga.
 
 | Cap | Cap |
 |---|---|
-| celulă | celulă, cu \\| pentru o bară verticală |
+| celulă | celulă, cu \| pentru o bară verticală |
 
 ~~~bash
 echo "cod redat exact cum e scris"
 ~~~
+
+~~~terminal
+$ uname -m
+x86_64
+~~~
+
+## Exerciții
+
+### Titlul exercițiului
+Cerința.
+
+Rezolvare:
+Rezolvarea, care stă ascunsă până e cerută.
+
+## Întrebări
+
+? Întrebarea
+= Răspunsul
 ```
 
-Rândurile indentate puse imediat sub un element de listă țin de acel element. În JavaScript, `\` și `` ` `` din text se scriu `\\` și `` \` ``.
+Rândurile indentate puse imediat sub un element de listă țin de acel element. Într-un bloc `~~~terminal`, rândurile care încep cu `$ ` sunt comenzi, iar butonul de copiere le ia numai pe ele.
 
-O comandă nouă primește font de cod și buton de copiere dacă e trecută în `src/content/commands.js`.
+O comandă nouă primește font de cod, buton de copiere și loc în pagina „Comenzi” dacă e trecută în `src/content/commands.js`.
 
-Termenii din `keyTerms` duc singuri la secțiunea potrivită. Dacă un termen apare în text sub altă formă, se adaugă în `WORDING` din `src/lib/search.js`.
+Termenii cheie duc singuri la secțiunea potrivită. Dacă un termen apare în text sub altă formă, se adaugă în `WORDING` din `src/lib/search.js`.
 
 ## Rulare locală
 
